@@ -4,98 +4,96 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Enroll Members</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <style>
-        body {
-            background-color: #f8f9fa;
-        }
-        /* Style for the roster output area */
-        #roster {
-            background-color: #ffffff;
-            border: 1px solid #dee2e6;
-            border-radius: 5px;
-            padding: 15px;
-            min-height: 150px;
-            white-space: pre-wrap; /* Allows <br> tags to work */
-            font-family: monospace;
-            line-height: 1.6;
-        }
-        /* Success/error message styles [cite: 178] */
-        #msg.ok {
-            color: green;
-            font-weight: bold;
-        }
-        #msg.err {
-            color: red;
-            font-weight: bold;
-        }
-    </style>
-</head>
-<body>
+    </head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f8f9fa; color: #212529; line-height: 1.6; margin: 0; padding: 0 20px;">
 
-    <div class="container my-5">
-        <div class="row g-5">
+    <div style="max-width: 960px; margin: 40px auto;">
+        <div style="display: flex; flex-wrap: wrap; gap: 40px;">
             
-            <div class="col-md-5 col-lg-4">
-                <h2 class="mb-3">Add Member</h2>
+            <div style="flex: 1; min-width: 300px;">
+                <h2 style="margin-top: 0;">Add Member</h2>
                 
                 <form id="enrollForm" novalidate>
                     
-                    <div class="mb-3">
-                        <label for="studentName" class="form-label">Student Name</label>
-                        <input type="text" class="form-control" id="studentName" required autofocus> </div>
-                    
-                    <div class="mb-3">
-                        <label for="studentId" class="form-label">Student ID (10 digits)</label>
-                        <input type="number" class="form-control" id="studentId" required min="1000000000" max="9999999999">
+                    <div style="margin-bottom: 1rem;">
+                        <label for="studentName" style="display: block; margin-bottom: 5px; font-weight: 500;">Student Name</label>
+                        <input type="text" id="studentName" required autofocus 
+                               style="width: 100%; padding: 8px 12px; font-size: 1rem; border: 1px solid #ced4da; border-radius: 5px; box-sizing: border-box;">
                     </div>
                     
-                    <div class="mb-3">
-                        <label for="club" class="form-label">Club</label>
-                        <select id="club" class="form-select" required> <option value="">Choose...</option>
+                    <div style="margin-bottom: 1rem;">
+                        <label for="studentId" style="display: block; margin-bottom: 5px; font-weight: 500;">Student ID (10 digits)</label>
+                        <input type="number" id="studentId" required min="1000000000" max="9999999999" 
+                               style="width: 100%; padding: 8px 12px; font-size: 1rem; border: 1px solid #ced4da; border-radius: 5px; box-sizing: border-box;">
+                    </div>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <label for="club" style="display: block; margin-bottom: 5px; font-weight: 500;">Club</label>
+                        <select id="club" required 
+                                style="width: 100%; padding: 8px 12px; font-size: 1rem; border: 1px solid #ced4da; border-radius: 5px; box-sizing: border-box;">
+                            <option value="">Choose...</option>
                             <option value="Chess">Chess</option>
                             <option value="Robotics">Robotics</option>
                             <option value="Drama">Drama</option>
                             <option value="Music">Music</option>
-                            <option value="Art">Art</option> </select>
+                            <option value="Art">Art</option>
+                        </select>
                     </div>
                     
-                    <div class="mb-3">
-                        <label for="day" class="form-label">Meeting Day</label>
-                        <select id="day" class="form-select" required> <option value="">Choose...</option>
+                    <div style="margin-bottom: 1rem;">
+                        <label for="day" style="display: block; margin-bottom: 5px; font-weight: 500;">Meeting Day</label>
+                        <select id="day" required 
+                                style="width: 100%; padding: 8px 12px; font-size: 1rem; border: 1px solid #ced4da; border-radius: 5px; box-sizing: border-box;">
+                            <option value="">Choose...</option>
                             <option value="Mon">Mon</option>
                             <option value="Tue">Tue</option>
                             <option value="Wed">Wed</option>
                             <option value="Thu">Thu</option>
-                            <option value="Fri">Fri</option> </select>
+                            <option value="Fri">Fri</option>
+                        </select>
                     </div>
                     
-                    <div class="mb-3">
-                        <label for="time" class="form-label">Meeting Time</label>
-                        <input type="time" class="form-control" id="time" required> </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label for="time" style="display: block; margin-bottom: 5px; font-weight: 500;">Meeting Time</label>
+                        <input type="time" id="time" required 
+                               style="width: 100%; padding: 8px 12px; font-size: 1rem; border: 1px solid #ced4da; border-radius: 5px; box-sizing: border-box;">
+                    </div>
                     
-                    <small class="d-block text-muted">
+                    <small style="color: #6c757d;">
                         Built-in HTML validation must pass before adding.
                     </small>
                 </form>
             </div>
             
-            <div class="col-md-7 col-lg-8">
+            <div style="flex: 1.5; min-width: 300px;">
                 
-                <h4 class="mb-3">Actions</h4>
-                <div class="d-flex flex-wrap gap-2 mb-4">
-                    <button id="addBtn" class="btn btn-success">Add Member</button> <button id="frontBtn" class="btn btn-info">Add to Front</button> <button id="undoBtn" class="btn btn-warning">Undo Last</button> <button id="removeFirstBtn" class="btn btn-warning">Remove First</button> <button id="sortBtn" class="btn btn-secondary">Sort Roster</button> <button id="showBtn" class="btn btn-primary">Show Roster</button> </div>
+                <h3 style="margin-top: 0;">Actions</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 2rem;">
+                    <button id="addBtn" style="padding: 8px 14px; font-size: 1rem; border: none; border-radius: 5px; cursor: pointer; color: white; background-color: #198754; transition: opacity 0.2s;"
+                            onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Add Member</button>
+                    <button id="frontBtn" style="padding: 8px 14px; font-size: 1rem; border: none; border-radius: 5px; cursor: pointer; color: #000; background-color: #0dcaf0; transition: opacity 0.2s;"
+                            onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Add to Front</button>
+                    <button id="undoBtn" style="padding: 8px 14px; font-size: 1rem; border: none; border-radius: 5px; cursor: pointer; color: #000; background-color: #ffc107; transition: opacity 0.2s;"
+                            onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Undo Last</button>
+                    <button id="removeFirstBtn" style="padding: 8px 14px; font-size: 1rem; border: none; border-radius: 5px; cursor: pointer; color: #000; background-color: #ffc107; transition: opacity 0.2s;"
+                            onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Remove First</button>
+                    <button id="sortBtn" style="padding: 8px 14px; font-size: 1rem; border: none; border-radius: 5px; cursor: pointer; color: white; background-color: #6c757d; transition: opacity 0.2s;"
+                            onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Sort Roster</button>
+                    <button id="showBtn" style="padding: 8px 14px; font-size: 1rem; border: none; border-radius: 5px; cursor: pointer; color: white; background-color: #0d6efd; transition: opacity 0.2s;"
+                            onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Show Roster</button>
+                </div>
 
-                <h4 class="mb-3">Roster</h4>
-                
+                <h3 style="margin-top: 0;">Roster</h3>
+    
                 <p id="msg"></p>
                 
-                <p id="roster"></p>
+                <p id="roster" style="background-color: #ffffff; border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; min-height: 150px; white-space: pre-wrap; font-family: monospace; line-height: 1.6; overflow-x: auto;"></p>
                 
-                <hr class="my-4">
+                <hr style="border: 0; border-top: 1px solid #dee2e6; margin: 2rem 0;">
                 
-                <button id="backBtn" class="btn btn-outline-secondary">Back to Landing</button> </div>
+                <button id="backBtn" style="padding: 8px 14px; font-size: 1rem; border: 1px solid #6c757d; border-radius: 5px; cursor: pointer; color: #6c757d; background-color: #ffffff; transition: opacity 0.2s;"
+                        onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Back to Landing</button>
+            </div>
         </div>
     </div>
 
@@ -103,69 +101,39 @@
         "use strict";
 
         // --- 1. GLOBAL VARIABLE ---
-        // Global array named exactly 'roster' [cite: 162]
         var roster = [];
 
         // --- 2. REQUIRED ARROW FUNCTION ---
-        // Formatter function as an arrow function [cite: 169, 170]
         var formatMember = (m, i) => `#${i + 1}: ${m.name} | ID:${m.id} | ${m.club} | ${m.day} @ ${m.time}`;
 
 
         // --- 3. REQUIRED HELPER FUNCTIONS ---
 
-        /**
-         * Gets the seed values (L, F) from the form.
-         * @returns {object} An object { L: number, F: string }
-         * [cite: 165]
-         */
         function getSeed() {
             var idStr = document.getElementById("studentId").value;
             var nameStr = document.getElementById("studentName").value;
-
-            // L = last digit of Student ID [cite: 126]
             var L = idStr.length > 0 ? parseInt(idStr.slice(-1)) : 0;
-            
-            // F = first char of Student Name, uppercase [cite: 127]
             var F = nameStr.length > 0 ? nameStr[0].toUpperCase() : '';
-            
             return { L: L, F: F };
         }
 
-        /**
-         * Checks if a member can be added based on the Day Permit Rule.
-         * @param {string} day - The selected day (e.g., "Mon")
-         * @param {number} L - The last digit of the student ID
-         * @returns {boolean} True if permitted, false if not.
-         * [cite: 129, 166]
-         */
         function canAdd(day, L) {
             var isEven = (L % 2 === 0);
-            
             if (isEven) {
-                // If L is even, only allow Mon/Wed/Fri [cite: 130, 131]
                 return day === 'Mon' || day === 'Wed' || day === 'Fri';
             } else {
-                // If L is odd, only allow Tue/Thu [cite: 132, 133]
                 return day === 'Tue' || day === 'Thu';
             }
         }
 
-        /**
-         * Sorts the global 'roster' array based on the Sort Mode Rule.
-         * @param {string} mode - 'vowel' or 'consonant'
-         * [cite: 135, 168]
-         */
         function sortRoster(mode) {
             if (mode === 'vowel') {
-                // If vowel: sort by day, then time, then name [cite: 137]
-                // (Interpreting "time... within day" as day is primary)
                 roster.sort(function(a, b) {
                     if (a.day !== b.day) return a.day.localeCompare(b.day);
                     if (a.time !== b.time) return a.time.localeCompare(b.time);
-                    return a.name.localeCompare(b.name);
+                    return a.name.localeCompare(a.name);
                 });
             } else {
-                // If consonant: sort by club, then Student ID [cite: 138]
                 roster.sort(function(a, b) {
                     if (a.club !== b.club) return a.club.localeCompare(b.club);
                     return a.id - b.id;
@@ -174,66 +142,62 @@
         }
 
         /**
-         * Renders the complete roster and header into the <p id="roster">.
-         * Also clears any status messages.
-         * [cite: 167]
+         * Renders the roster.
+         * MODIFIED to set styles directly on msgEl instead of using classes.
          */
         function render() {
             var rosterEl = document.getElementById("roster");
             var msgEl = document.getElementById("msg");
             
-            // Clear message
+            // Clear message and its styles
             msgEl.textContent = '';
-            msgEl.className = '';
+            msgEl.style.color = '';
+            msgEl.style.fontWeight = '';
 
             // --- Build Header Line ---
             var seed = getSeed();
-            var permitDays = (seed.L % 2 === 0) ? 'MWF' : 'TuTh'; // [cite: 155]
+            var permitDays = (seed.L % 2 === 0) ? 'MWF' : 'TuTh';
             var vowels = 'AEIOU';
-            var sortMode = vowels.includes(seed.F) ? 'Day-Time-Name' : 'Club-Id'; // [cite: 154]
+            var sortMode = vowels.includes(seed.F) ? 'Day-Time-Name' : 'Club-Id';
             
-            // Header line format [cite: 151, 153]
             var header = `Count:${roster.length} | SortMode: ${sortMode} | Permit:${permitDays}`;
             
-            // Handle empty roster case [cite: 183]
             if (roster.length === 0) {
                 rosterEl.innerHTML = header;
                 return;
             }
 
             // --- Build Member Lines ---
-            // Use the required arrow function `formatMember` [cite: 171]
-            var memberLines = roster.map(formatMember); // 'formatMember' is (m, i)
+            var memberLines = roster.map(formatMember);
             
-            // Join header and lines with <br> [cite: 146]
             rosterEl.innerHTML = header + '<br>' + memberLines.join('<br>');
         }
         
         /**
-         * A helper function to read the form and add a member.
-         * Handles validation, seeded rules, and duplicates.
-         * @param {string} method - 'push' or 'unshift'
+         * Handles adding a member.
+         * MODIFIED to set styles directly on msgEl instead of using classes.
          */
         function handleAddMember(method) {
             var form = document.getElementById("enrollForm");
             var msgEl = document.getElementById("msg");
             
-            // 1. Check HTML5 built-in validation [cite: 117]
+            // 1. Check HTML5 built-in validation
             if (!form.checkValidity()) {
                 msgEl.textContent = "Please fill out all required fields correctly.";
-                msgEl.className = 'err';
+                // Set in-line error style
+                msgEl.style.color = 'red';
+                msgEl.style.fontWeight = 'bold';
                 return;
             }
 
             // 2. Get values from form
             var name = document.getElementById("studentName").value;
-            // Get ID as a number for sorting and rule checks
             var id = parseInt(document.getElementById("studentId").value);
             var club = document.getElementById("club").value;
             var day = document.getElementById("day").value;
             var time = document.getElementById("time").value;
             
-            // 3. Check for duplicates [cite: 180]
+            // 3. Check for duplicates
             var isDuplicate = false;
             for (var i = 0; i < roster.length; i++) {
                 if (roster[i].id === id && roster[i].club === club) {
@@ -242,22 +206,24 @@
                 }
             }
             if (isDuplicate) {
-                // Show duplicate error message [cite: 181, 182]
                 msgEl.textContent = `Already enrolled: ID:${id} in ${club}.`;
-                msgEl.className = 'err';
+                // Set in-line error style
+                msgEl.style.color = 'red';
+                msgEl.style.fontWeight = 'bold';
                 return;
             }
 
-            // 4. Check Seeded "Day Permit Rule" [cite: 129]
-            var seed = getSeed(); // Re-get seed based on current form
+            // 4. Check Seeded "Day Permit Rule"
+            var seed = getSeed();
             if (!canAdd(day, seed.L)) {
-                // Show permit error message [cite: 134]
                 msgEl.textContent = `Error: Student ID ending in ${seed.L} cannot enroll on ${day}.`;
-                msgEl.className = 'err';
+                // Set in-line error style
+                msgEl.style.color = 'red';
+                msgEl.style.fontWeight = 'bold';
                 return;
             }
 
-            // 5. All checks passed, create member object [cite: 114]
+            // 5. All checks passed, create member object
             var member = {
                 name: name,
                 id: id,
@@ -268,26 +234,26 @@
             
             // 6. Add to roster using the specified method
             if (method === 'push') {
-                roster.push(member); // [cite: 113]
+                roster.push(member);
             } else {
-                roster.unshift(member); // [cite: 119]
+                roster.unshift(member);
             }
 
             // 7. Clear form, show success, and render
-            form.reset(); // [cite: 116]
+            form.reset();
             msgEl.textContent = "Successfully added: " + name;
-            msgEl.className = 'ok';
-            document.getElementById("studentName").focus(); // For good UX
+            // Set in-line success style
+            msgEl.style.color = 'green';
+            msgEl.style.fontWeight = 'bold';
+            document.getElementById("studentName").focus();
             
-            render(); // Update the display
+            // Call render, which will clear the message on the *next* render
+            render(); 
         }
 
-
         // --- 4. EVENT LISTENERS ---
-        // We wait until the DOM is loaded to attach listeners.
         document.addEventListener("DOMContentLoaded", function() {
             
-            // Get all buttons using document.getElementById [cite: 163]
             var addBtn = document.getElementById("addBtn");
             var frontBtn = document.getElementById("frontBtn");
             var undoBtn = document.getElementById("undoBtn");
@@ -297,9 +263,6 @@
             var backBtn = document.getElementById("backBtn");
             var enrollForm = document.getElementById("enrollForm");
 
-            // Attach listeners
-            
-            // Add/Front buttons
             addBtn.addEventListener("click", function() {
                 handleAddMember('push');
             });
@@ -307,34 +270,29 @@
                 handleAddMember('unshift');
             });
 
-            // Undo/Remove buttons
             undoBtn.addEventListener("click", function() {
-                roster.pop(); // [cite: 118]
+                roster.pop();
                 render();
             });
             removeFirstBtn.addEventListener("click", function() {
-                roster.shift(); // [cite: 120]
+                roster.shift();
                 render();
             });
 
-            // Sort button
             sortBtn.addEventListener("click", function() {
                 var seed = getSeed();
                 var vowels = 'AEIOU';
                 var mode = vowels.includes(seed.F) ? 'vowel' : 'consonant';
-                sortRoster(mode); // [cite: 121]
+                sortRoster(mode);
                 render();
             });
 
-            // Show Roster button
-            showBtn.addEventListener("click", render); // [cite: 122]
+            showBtn.addEventListener("click", render);
             
-            // Back button
             backBtn.addEventListener("click", function() {
-                window.location.href = "index.html"; // [cite: 123, 184]
+                window.location.href = "index.html";
             });
             
-            // Prevent the form from submitting and reloading the page
             enrollForm.addEventListener("submit", function(event) {
                 event.preventDefault();
             });
