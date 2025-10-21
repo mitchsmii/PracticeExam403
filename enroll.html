@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enroll Members</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        /* Style for the roster output area */
+        #roster {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            min-height: 150px;
+            white-space: pre-wrap; /* Allows <br> tags to work */
+            font-family: monospace;
+            line-height: 1.6;
+        }
+        /* Success/error message styles [cite: 178] */
+        #msg.ok {
+            color: green;
+            font-weight: bold;
+        }
+        #msg.err {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container my-5">
+        <div class="row g-5">
+            
+            <div class="col-md-5 col-lg-4">
+                <h2 class="mb-3">Add Member</h2>
+                
+                <form id="enrollForm" novalidate>
+                    
+                    <div class="mb-3">
+                        <label for="studentName" class="form-label">Student Name</label>
+                        <input type="text" class="form-control" id="studentName" required autofocus> </div>
+                    
+                    <div class="mb-3">
+                        <label for="studentId" class="form-label">Student ID (10 digits)</label>
+                        <input type="number" class="form-control" id="studentId" required min="1000000000" max="9999999999">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="club" class="form-label">Club</label>
+                        <select id="club" class="form-select" required> <option value="">Choose...</option>
+                            <option value="Chess">Chess</option>
+                            <option value="Robotics">Robotics</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Music">Music</option>
+                            <option value="Art">Art</option> </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="day" class="form-label">Meeting Day</label>
+                        <select id="day" class="form-select" required> <option value="">Choose...</option>
+                            <option value="Mon">Mon</option>
+                            <option value="Tue">Tue</option>
+                            <option value="Wed">Wed</option>
+                            <option value="Thu">Thu</option>
+                            <option value="Fri">Fri</option> </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="time" class="form-label">Meeting Time</label>
+                        <input type="time" class="form-control" id="time" required> </div>
+                    
+                    <small class="d-block text-muted">
+                        Built-in HTML validation must pass before adding.
+                    </small>
+                </form>
+            </div>
+            
+            <div class="col-md-7 col-lg-8">
+                
+                <h4 class="mb-3">Actions</h4>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <button id="addBtn" class="btn btn-success">Add Member</button> <button id="frontBtn" class="btn btn-info">Add to Front</button> <button id="undoBtn" class="btn btn-warning">Undo Last</button> <button id="removeFirstBtn" class="btn btn-warning">Remove First</button> <button id="sortBtn" class="btn btn-secondary">Sort Roster</button> <button id="showBtn" class="btn btn-primary">Show Roster</button> </div>
+
+                <h4 class="mb-3">Roster</h4>
+                
+                <p id="msg"></p>
+                
+                <p id="roster"></p>
+                
+                <hr class="my-4">
+                
+                <button id="backBtn" class="btn btn-outline-secondary">Back to Landing</button> </div>
+        </div>
+    </div>
+
+    <script>
+        "use strict";
+
+        // --- 1. GLOBAL VARIABLE ---
+        // Global array named exactly 'roster' [cite: 162]
+        var roster = [];
+
+        // --- 2. REQUIRED ARROW FUNCTION ---
+        // Formatter function as an arrow function [cite: 169, 170]
+        var formatMember = (m, i) => `#${i + 1}: ${m.name} | ID:${m.id} | ${m.club} | ${m.day} @ ${m.time}`;
+
+
+        // --- 3. REQUIRED HELPER FUNCTIONS ---
+
+        /**
+         * Gets the seed values (L, F) from the form.
+         * @returns {object} An object { L: number, F: string }
+         * [cite: 165]
+         */
+        function getSeed() {
+            var idStr = document.getElementById("studentId").value;
+            var nameStr = document.getElementById("studentName").value;
+
+            // L = last digit of Student ID [cite: 126]
+            var L = idStr.length > 0 ? parseInt(idStr.slice(-1)) : 0;
+            
+            // F = first char of Student Name, uppercase [cite: 127]
+            var F = nameStr.length > 0 ? nameStr[0].toUpperCase() : '';
+            
+            return { L: L, F: F };
+        }
+
+        /**
+         * Checks if a member can be added based on the Day Permit Rule.
+         * @param {string} day - The selected day (e.g., "Mon")
+         * @param {number} L - The last digit of the student ID
+         * @returns {boolean} True if permitted, false if not.
+         * [cite: 129, 166]
+         */
+        function canAdd(day, L) {
+            var isEven = (L % 2 === 0);
+            
+            if (isEven) {
+                // If L is even, only allow Mon/Wed/Fri [cite: 130, 131]
+                return day === 'Mon' || day === 'Wed' || day === 'Fri';
+            } else {
+                // If L is odd, only allow Tue/Thu [cite: 132, 133]
+                return day === 'Tue' || day === 'Thu';
+            }
+        }
+
+        /**
+         * Sorts the global 'roster' array based on the Sort Mode Rule.
+         * @param {string} mode - 'vowel' or 'consonant'
+         * [cite: 135, 168]
+         */
+        function sortRoster(mode) {
+            if (mode === 'vowel') {
+                // If vowel: sort by day, then time, then name [cite: 137]
+                // (Interpreting "time... within day" as day is primary)
+                roster.sort(function(a, b) {
+                    if (a.day !== b.day) return a.day.localeCompare(b.day);
+                    if (a.time !== b.time) return a.time.localeCompare(b.time);
+                    return a.name.localeCompare(b.name);
+                });
+            } else {
+                // If consonant: sort by club, then Student ID [cite: 138]
+                roster.sort(function(a, b) {
+                    if (a.club !== b.club) return a.club.localeCompare(b.club);
+                    return a.id - b.id;
+                });
+            }
+        }
+
+        /**
+         * Renders the complete roster and header into the <p id="roster">.
+         * Also clears any status messages.
+         * [cite: 167]
+         */
+        function render() {
+            var rosterEl = document.getElementById("roster");
+            var msgEl = document.getElementById("msg");
+            
+            // Clear message
+            msgEl.textContent = '';
+            msgEl.className = '';
+
+            // --- Build Header Line ---
+            var seed = getSeed();
+            var permitDays = (seed.L % 2 === 0) ? 'MWF' : 'TuTh'; // [cite: 155]
+            var vowels = 'AEIOU';
+            var sortMode = vowels.includes(seed.F) ? 'Day-Time-Name' : 'Club-Id'; // [cite: 154]
+            
+            // Header line format [cite: 151, 153]
+            var header = `Count:${roster.length} | SortMode: ${sortMode} | Permit:${permitDays}`;
+            
+            // Handle empty roster case [cite: 183]
+            if (roster.length === 0) {
+                rosterEl.innerHTML = header;
+                return;
+            }
+
+            // --- Build Member Lines ---
+            // Use the required arrow function `formatMember` [cite: 171]
+            var memberLines = roster.map(formatMember); // 'formatMember' is (m, i)
+            
+            // Join header and lines with <br> [cite: 146]
+            rosterEl.innerHTML = header + '<br>' + memberLines.join('<br>');
+        }
+        
+        /**
+         * A helper function to read the form and add a member.
+         * Handles validation, seeded rules, and duplicates.
+         * @param {string} method - 'push' or 'unshift'
+         */
+        function handleAddMember(method) {
+            var form = document.getElementById("enrollForm");
+            var msgEl = document.getElementById("msg");
+            
+            // 1. Check HTML5 built-in validation [cite: 117]
+            if (!form.checkValidity()) {
+                msgEl.textContent = "Please fill out all required fields correctly.";
+                msgEl.className = 'err';
+                return;
+            }
+
+            // 2. Get values from form
+            var name = document.getElementById("studentName").value;
+            // Get ID as a number for sorting and rule checks
+            var id = parseInt(document.getElementById("studentId").value);
+            var club = document.getElementById("club").value;
+            var day = document.getElementById("day").value;
+            var time = document.getElementById("time").value;
+            
+            // 3. Check for duplicates [cite: 180]
+            var isDuplicate = false;
+            for (var i = 0; i < roster.length; i++) {
+                if (roster[i].id === id && roster[i].club === club) {
+                    isDuplicate = true;
+                    break;
+                }
+            }
+            if (isDuplicate) {
+                // Show duplicate error message [cite: 181, 182]
+                msgEl.textContent = `Already enrolled: ID:${id} in ${club}.`;
+                msgEl.className = 'err';
+                return;
+            }
+
+            // 4. Check Seeded "Day Permit Rule" [cite: 129]
+            var seed = getSeed(); // Re-get seed based on current form
+            if (!canAdd(day, seed.L)) {
+                // Show permit error message [cite: 134]
+                msgEl.textContent = `Error: Student ID ending in ${seed.L} cannot enroll on ${day}.`;
+                msgEl.className = 'err';
+                return;
+            }
+
+            // 5. All checks passed, create member object [cite: 114]
+            var member = {
+                name: name,
+                id: id,
+                club: club,
+                day: day,
+                time: time
+            };
+            
+            // 6. Add to roster using the specified method
+            if (method === 'push') {
+                roster.push(member); // [cite: 113]
+            } else {
+                roster.unshift(member); // [cite: 119]
+            }
+
+            // 7. Clear form, show success, and render
+            form.reset(); // [cite: 116]
+            msgEl.textContent = "Successfully added: " + name;
+            msgEl.className = 'ok';
+            document.getElementById("studentName").focus(); // For good UX
+            
+            render(); // Update the display
+        }
+
+
+        // --- 4. EVENT LISTENERS ---
+        // We wait until the DOM is loaded to attach listeners.
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // Get all buttons using document.getElementById [cite: 163]
+            var addBtn = document.getElementById("addBtn");
+            var frontBtn = document.getElementById("frontBtn");
+            var undoBtn = document.getElementById("undoBtn");
+            var removeFirstBtn = document.getElementById("removeFirstBtn");
+            var sortBtn = document.getElementById("sortBtn");
+            var showBtn = document.getElementById("showBtn");
+            var backBtn = document.getElementById("backBtn");
+            var enrollForm = document.getElementById("enrollForm");
+
+            // Attach listeners
+            
+            // Add/Front buttons
+            addBtn.addEventListener("click", function() {
+                handleAddMember('push');
+            });
+            frontBtn.addEventListener("click", function() {
+                handleAddMember('unshift');
+            });
+
+            // Undo/Remove buttons
+            undoBtn.addEventListener("click", function() {
+                roster.pop(); // [cite: 118]
+                render();
+            });
+            removeFirstBtn.addEventListener("click", function() {
+                roster.shift(); // [cite: 120]
+                render();
+            });
+
+            // Sort button
+            sortBtn.addEventListener("click", function() {
+                var seed = getSeed();
+                var vowels = 'AEIOU';
+                var mode = vowels.includes(seed.F) ? 'vowel' : 'consonant';
+                sortRoster(mode); // [cite: 121]
+                render();
+            });
+
+            // Show Roster button
+            showBtn.addEventListener("click", render); // [cite: 122]
+            
+            // Back button
+            backBtn.addEventListener("click", function() {
+                window.location.href = "index.html"; // [cite: 123, 184]
+            });
+            
+            // Prevent the form from submitting and reloading the page
+            enrollForm.addEventListener("submit", function(event) {
+                event.preventDefault();
+            });
+
+            // Initial render on page load
+            render();
+        });
+    </script>
+
+</body>
+</html>
